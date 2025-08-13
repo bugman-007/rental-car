@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Car {
+  id       String        @id @default(cuid())
+  odometer Int
+  status   VehicleStatus @default(Active)
+  rentals  Rental[]
+
+  @@map("cars")
+}
+
+model Rental {
+  id            String       @id @default(cuid())
+  carId         String
+  customerEmail String
+  startDate     DateTime
+  endDate       DateTime
+  returnedAt    DateTime?
+  odometerStart Int
+  odometerEnd   Int?
+  damageReport  String?
+  status        RentalStatus @default(Draft)
+  Car           Car          @relation(fields: [carId], references: [id])
+
+  @@map("rentals")
+}
+
+enum RentalStatus {
+  Draft
+  Active  
+  Returned
+}
+
+enum VehicleStatus {
+  Active
+  Rented
+}
